@@ -1,4 +1,5 @@
-from playwright.sync_api import sync_playwright
+git add .gitignore README.md abrir_automacao_fgts.bat preparar_windows.bat
+git statusgit commit -m "Descreva as alterações"git commit -m "Descreva as alterações"git commit -m "Descreva as alterações"git commit -m "Descreva as alterações"from playwright.sync_api import sync_playwright
 from datetime import datetime
 import json
 from pathlib import Path
