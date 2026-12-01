@@ -11,12 +11,16 @@ if errorlevel 1 goto python_version
 py -3 -c "import tkinter" >nul 2>&1
 if errorlevel 1 goto tkinter_missing
 
-if not exist ".venv\Scripts\python.exe" (
-    py -3 -m venv ".venv"
-    if errorlevel 1 goto venv_failed
+py -3 -m pip --version >nul 2>&1
+if errorlevel 1 (
+    echo Instale pip para o Python 3 da maquina antes de continuar.
+    pause
+    exit /b 1
 )
 
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if not exist "%USERPROFILE%\Downloads\GuiasFGTS" mkdir "%USERPROFILE%\Downloads\GuiasFGTS"
+
+py -3 -m pip install -r requirements.txt
 if errorlevel 1 goto install_failed
 
 echo.
@@ -34,10 +38,6 @@ goto failed
 
 :tkinter_missing
 echo Tkinter nao esta disponivel. Reinstale o Python incluindo Tcl/Tk and IDLE.
-goto failed
-
-:venv_failed
-echo Nao foi possivel criar o ambiente virtual.
 goto failed
 
 :install_failed
