@@ -1,6 +1,5 @@
 .venv/
 __pycache__/
 *.py[cod]
-configuracao.json
 empresas.json
 log_execucao.txt
