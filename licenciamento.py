@@ -46,11 +46,11 @@ def _obter_config(nome: str, padrao: str) -> str:
 # Placeholders de configuração do Supabase (substitua aqui ou defina no arquivo .env)
 URL_API = _obter_config(
     "SUPABASE_EDGE_FUNCTION_URL",
-    "https://SEU-PROJETO.supabase.co/functions/v1/validar-licenca",
+    "https://qkqigighqwrtttpqaftu.supabase.co/functions/v1/validar-licenca",
 )
 ANON_KEY = _obter_config(
     "SUPABASE_ANON_KEY",
-    "SUA_SUPABASE_ANON_KEY_AQUI",
+    "sb_publishable_Adq3nTP3H4eNo2qeJcxJNA_Ez8OD2FO",
 )
 TIMEOUT_REQUISICAO = 12
 
