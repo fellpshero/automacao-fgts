@@ -9,6 +9,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+import licenciamento
+
 
 BASE_DIR = Path(__file__).resolve().parent
 EMPRESAS_PATH = BASE_DIR / "empresas.json"
@@ -715,6 +717,7 @@ class InterfaceAutomacao:
         self.status_var.set("Chrome aberto em modo debug. Faça login e selecione o certificado digital.")
 
     def _iniciar_conexao(self):
+        licenciamento.revalidar_licenca_silenciosa(self.root)
         if not self.empresas:
             messagebox.showerror("Sem empresas", f"Cadastre pelo menos uma empresa no grupo '{self.grupo_atual}' antes de iniciar.")
             return
@@ -789,6 +792,7 @@ class InterfaceAutomacao:
 
     def _continuar_automacao(self):
         if self.continuar_evento:
+            licenciamento.revalidar_licenca_silenciosa(self.root)
             self.iniciar_botao.configure(state="disabled")
             self.status_var.set("Automação em execução...")
             self.continuar_evento.set()
@@ -865,7 +869,12 @@ class InterfaceAutomacao:
 
 def main():
     root = tk.Tk()
-    InterfaceAutomacao(root)
+    root.withdraw()
+    resultado_licenca = licenciamento.verificar_licenca_inicial(root)
+    root.deiconify()
+    app = InterfaceAutomacao(root)
+    if resultado_licenca.em_tolerancia:
+        app.status_var.set(f"Aviso de assinatura: {resultado_licenca.mensagem}")
     root.mainloop()
 
 

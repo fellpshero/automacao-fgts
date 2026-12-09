@@ -4,3 +4,4 @@ __pycache__/
 empresas.json
 configuracao.json
 log_execucao.txt
+.env
