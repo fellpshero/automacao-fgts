@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import queue
@@ -448,6 +449,11 @@ class InterfaceAutomacao:
             command=self._remover_empresa,
             style="Danger.TButton",
         ).pack(side="left")
+        ttk.Button(
+            botoes_cadastro,
+            text="Importar CSV",
+            command=self._importar_csv,
+        ).pack(side="left", padx=(6, 0))
 
     def _carregar_arquivos(self):
         if CONFIG_PATH.exists():
@@ -641,6 +647,62 @@ class InterfaceAutomacao:
             self._atualizar_tabela()
             self.cnpj_var.set("")
             self.nome_var.set("")
+
+    def _importar_csv(self):
+        caminho = filedialog.askopenfilename(
+            title="Importar empresas (CSV)",
+            filetypes=[("Arquivos CSV", "*.csv"), ("Todos os arquivos", "*.*")],
+        )
+        if not caminho:
+            return
+
+        conteudo = None
+        for encoding in ("utf-8-sig", "latin-1"):
+            try:
+                conteudo = Path(caminho).read_text(encoding=encoding)
+                break
+            except UnicodeDecodeError:
+                continue
+        if conteudo is None:
+            messagebox.showerror("Erro ao ler CSV", "Não foi possível decodificar o arquivo CSV.")
+            return
+
+        linhas = [linha for linha in conteudo.splitlines() if linha.strip()]
+        if not linhas:
+            messagebox.showwarning("CSV vazio", "O arquivo selecionado não possui dados.")
+            return
+
+        delimitador = ";" if ";" in linhas[0] else ","
+        cnpjs_existentes = {item["cnpj"] for item in self.empresas}
+        importadas = 0
+        ignoradas = 0
+
+        for idx, linha in enumerate(csv.reader(linhas, delimiter=delimitador)):
+            if len(linha) < 2:
+                ignoradas += 1
+                continue
+            cnpj = re.sub(r"\D", "", linha[0].strip())
+            nome = linha[1].strip()
+            if idx == 0 and len(cnpj) != 14:
+                # Pula cabeçalho (ex: CNPJ;Nome) sem contar como erro
+                continue
+            if len(cnpj) != 14 or not nome or cnpj in cnpjs_existentes:
+                ignoradas += 1
+                continue
+            self.empresas.append({"cnpj": cnpj, "nome": nome})
+            cnpjs_existentes.add(cnpj)
+            importadas += 1
+
+        if importadas > 0:
+            self.grupos[self.grupo_atual] = list(self.empresas)
+            if self._salvar_empresas():
+                self._atualizar_tabela()
+                self.status_var.set(f"{importadas} empresa(s) importada(s) do CSV.")
+
+        messagebox.showinfo(
+            "Importação concluída",
+            f"Empresas importadas: {importadas}\nIgnoradas (duplicadas ou inválidas): {ignoradas}",
+        )
 
     def _atualizar_empresa(self):
         selecionados = self.tabela.selection()
