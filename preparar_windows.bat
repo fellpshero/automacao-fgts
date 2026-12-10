@@ -4,6 +4,7 @@ cd /d "%~dp0"
 
 where py >nul 2>&1
 if errorlevel 1 goto python_missing
+:python_check_ok
 
 py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 10))" >nul 2>&1
 if errorlevel 1 goto python_version
@@ -29,8 +30,33 @@ pause
 exit /b 0
 
 :python_missing
-echo Instale o Python 3.10 ou mais recente com o Python Launcher para Windows.
-goto failed
+echo Python nao encontrado. Tentando instalar Python 3.12 via winget...
+where winget >nul 2>&1
+if errorlevel 1 (
+    echo winget nao encontrado neste Windows.
+    echo Baixe e instale o Python 3.10 ou mais recente em https://www.python.org/downloads/
+    echo Marque a opcao "Add Python to PATH" e "py launcher" durante a instalacao.
+    goto failed
+)
+
+winget install --id Python.Python.3.12 -e --source winget --accept-package-agreements --accept-source-agreements
+if errorlevel 1 (
+    echo Falha ao instalar o Python automaticamente via winget.
+    echo Baixe manualmente em https://www.python.org/downloads/
+    goto failed
+)
+
+where py >nul 2>&1
+if errorlevel 1 (
+    echo.
+    echo Python instalado com sucesso!
+    echo Feche esta janela e execute preparar_windows.bat novamente para concluir a instalacao das bibliotecas.
+    pause
+    exit /b 0
+)
+
+echo Python instalado. Continuando a preparacao...
+goto python_check_ok
 
 :python_version
 echo A versao do Python encontrada e antiga. E necessario Python 3.10 ou mais recente.
