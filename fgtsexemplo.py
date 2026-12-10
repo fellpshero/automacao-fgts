@@ -396,7 +396,7 @@ def emitir_guia_e_relatorio(page, nome_empresa, stop_event=None):
                 problemas.append(f"Botão de emissão não encontrado para {vencimento_data}.")
                 continue
 
-            with page.expect_download(timeout=20000) as download_info:
+            with page.expect_download(timeout=10000) as download_info:
                 btn_emitir_local.click()
                 page.wait_for_timeout(1000)
                 btn_confirmar = page.get_by_role("button", name="Confirmar")
