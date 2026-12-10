@@ -626,8 +626,8 @@ class InterfaceAutomacao:
     def _dados_empresa(self):
         cnpj = self.cnpj_var.get().strip()
         nome = self.nome_var.get().strip()
-        if len(re.sub(r"\D", "", cnpj)) != 14:
-            messagebox.showerror("CNPJ inválido", "Informe um CNPJ com 14 dígitos.")
+        if len(re.sub(r"\D", "", cnpj)) not in (11, 14):
+            messagebox.showerror("CPF/CNPJ inválido", "Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).")
             return None
         if not nome:
             messagebox.showerror("Nome inválido", "Informe o nome da empresa.")
@@ -683,10 +683,10 @@ class InterfaceAutomacao:
                 continue
             cnpj = re.sub(r"\D", "", linha[0].strip())
             nome = linha[1].strip()
-            if idx == 0 and len(cnpj) != 14:
+            if idx == 0 and len(cnpj) not in (11, 14):
                 # Pula cabeçalho (ex: CNPJ;Nome) sem contar como erro
                 continue
-            if len(cnpj) != 14 or not nome or cnpj in cnpjs_existentes:
+            if len(cnpj) not in (11, 14) or not nome or cnpj in cnpjs_existentes:
                 ignoradas += 1
                 continue
             self.empresas.append({"cnpj": cnpj, "nome": nome})
