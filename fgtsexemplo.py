@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 from datetime import datetime
 import json
 import re
+import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -27,7 +28,10 @@ from pathlib import Path
 # LOG - registra tudo em arquivo alem de mostrar no cmd, pra revisar depois
 # ---------------------------------------------------------------------------
 
-BASE_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    BASE_DIR = Path(sys.executable).resolve().parent
+else:
+    BASE_DIR = Path(__file__).resolve().parent
 EMPRESAS_PATH = BASE_DIR / "empresas.json"
 CONFIG_PATH = BASE_DIR / "configuracao.json"
 

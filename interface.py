@@ -5,6 +5,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import tkinter as tk
 from pathlib import Path
@@ -13,7 +14,10 @@ from tkinter import filedialog, messagebox, ttk
 import licenciamento
 
 
-BASE_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    BASE_DIR = Path(sys.executable).resolve().parent
+else:
+    BASE_DIR = Path(__file__).resolve().parent
 EMPRESAS_PATH = BASE_DIR / "empresas.json"
 CONFIG_PATH = BASE_DIR / "configuracao.json"
 FGTS_URL = "https://fgtsdigital.sistema.gov.br/portal/servicos"
